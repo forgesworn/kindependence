@@ -2,6 +2,8 @@
 
 > Consent-based family location sharing app in the Kindred suite.
 
+Needs: An Android phone (Capacitor app) or a browser for development; Node.js 24+ to build from source. Nostr relays and a Signet app sign-in. No money.
+
 ## Documentation
 
 - [App and protocol](https://github.com/forgesworn/kindependence/blob/main/README.md): Project scope, usage and Flock compatibility.
