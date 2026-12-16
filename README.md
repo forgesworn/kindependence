@@ -3,6 +3,8 @@
 *Parachute, not helicopter.* — Consent-based family location: there for the
 landing, out of the way the rest of the time.
 
+**Needs:** An Android phone (Capacitor app) or a browser for development; Node.js 24+ to build from source. Nostr relays and a Signet app sign-in. No money.
+
 Kindependence is part of the **[Kindred](https://kindred.software)** suite
 (kin + the capability the child walks away with — here, independence: trusted
 freedom).
