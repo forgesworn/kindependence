@@ -27,7 +27,7 @@
     "maplibre-gl": "^6.18.0",
     "nostr-tools": "2.23.9",
     "rendezvous-kit": "^1.21.6",
-    "signet-login": "git+https://github.com/forgesworn/signet-login.git#5d7d91e4ff2a80b37d2e39a63418bb5f5249ad3b"
+    "signet-login": "0.25.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
