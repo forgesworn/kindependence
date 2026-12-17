@@ -298,6 +298,8 @@ describe('scanner: a getUserMedia grant that resolves after the screen has moved
     const stop = vi.fn()
     let resolveMedia!: (s: MediaStream) => void
     const mediaPromise = new Promise<MediaStream>((resolve) => { resolveMedia = resolve })
+    const video = { play: vi.fn() }
+    vi.stubGlobal('document', { createElement: () => video, querySelector: () => null, getElementById: () => null })
     vi.stubGlobal('navigator', {
       mediaDevices: { getUserMedia: vi.fn(() => mediaPromise) },
     })
@@ -315,6 +317,7 @@ describe('scanner: a getUserMedia grant that resolves after the screen has moved
     await new Promise((r) => setTimeout(r, 0))
 
     expect(stop).toHaveBeenCalledTimes(1)
+    expect(video.play).not.toHaveBeenCalled()
     // Never got as far as showing the welcome screen was left in place —
     // no crash, no stale scan wired onto it.
     expect(view(store.load())).toContain('Sign in with My Signet')

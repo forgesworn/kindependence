@@ -4,17 +4,16 @@ describe('camera startup in a WebView', () => {
   let video: any, mount: any, track: any, media: any
   beforeEach(() => {
     vi.resetModules()
-    track = { stop: vi.fn() }
+    track = { addEventListener: vi.fn(), stop: vi.fn() }
     mount = { appendChild: vi.fn((v: any) => { v.parentElement = mount }) }
-    video = { parentElement: null, muted: false, setAttribute: vi.fn(), play: vi.fn(async () => {
+    video = { parentElement: null, muted: false, pause: vi.fn(), play: vi.fn(async () => {
       expect(video.parentElement).toBe(mount)
       expect(video.muted).toBe(true)
     }) }
     media = vi.fn(async () => ({ getTracks: () => [track] }))
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: media } })
-    vi.stubGlobal('document', { querySelector: () => mount, createElement: (tag: string) => tag === 'video' ? video : { getContext: () => null } })
-    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
-    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    vi.stubGlobal('document', { querySelector: () => mount, createElement: (tag: string) => tag === 'video' ? video : { getContext: () => ({}) } })
+    vi.stubGlobal('Worker', vi.fn(class { postMessage = vi.fn(); terminate = vi.fn() }))
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -22,9 +21,12 @@ describe('camera startup in a WebView', () => {
     const { startQrScan } = await import('./qr-scan.js')
     await startQrScan(() => false)
     expect(mount.appendChild).toHaveBeenCalledWith(video)
-    expect(video.setAttribute).toHaveBeenCalledWith('playsinline', 'true')
+    expect(video.playsInline).toBe(true)
     expect(video.play).toHaveBeenCalledOnce()
-    expect(requestAnimationFrame).toHaveBeenCalledOnce()
+    expect(Worker).toHaveBeenCalledOnce()
+    const { stopQrScan } = await import('./qr-scan.js')
+    stopQrScan()
+    expect(track.stop).toHaveBeenCalledOnce()
   })
 
   it('reports failed playback and closes the camera instead of leaving a black preview', async () => {
@@ -34,7 +36,7 @@ describe('camera startup in a WebView', () => {
     await startQrScan(() => false, { onCameraError })
     expect(onCameraError).toHaveBeenCalledOnce()
     expect(track.stop).toHaveBeenCalledOnce()
-    expect(requestAnimationFrame).not.toHaveBeenCalled()
+    expect(Worker).not.toHaveBeenCalled()
   })
 
   it('does not restart a cancelled scanner when playback resolves late', async () => {
@@ -45,7 +47,7 @@ describe('camera startup in a WebView', () => {
     await vi.waitFor(() => expect(video.play).toHaveBeenCalled())
     stopQrScan(); resolvePlay(); await pending
     expect(track.stop).toHaveBeenCalledOnce()
-    expect(requestAnimationFrame).not.toHaveBeenCalled()
+    expect(Worker).not.toHaveBeenCalled()
   })
 
   it('ignores stale camera permission after cancelling the scan', async () => {
